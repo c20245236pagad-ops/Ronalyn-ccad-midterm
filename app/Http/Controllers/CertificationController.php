@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Certification;
-use App\Models\Enrollment;
-<<<<<<< HEAD
-use App\Services\CertificationService;
 use App\Http\Requests\StoreCertificationRequest;
 use App\Http\Requests\UpdateCertificationRequest;
+use App\Models\Certification;
+use App\Models\Enrollment;
+use App\Services\CertificationService;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -16,22 +15,10 @@ class CertificationController extends Controller
     protected CertificationService $service;
 
     public function __construct(CertificationService $service)
-=======
-use App\Http\Requests\StoreCertificationRequest;
-use App\Http\Requests\UpdateCertificationRequest;
-use App\Services\TradeSchoolService;
-
-class CertificationController extends Controller
-{
-    protected $service;
-
-    public function __construct(TradeSchoolService $service)
->>>>>>> d5fdcb7cfff20b9ec5855b8bcd9bcf7872ba4358
     {
         $this->service = $service;
     }
 
-<<<<<<< HEAD
     // Display certifications
     public function index(): Response
     {
@@ -61,34 +48,6 @@ class CertificationController extends Controller
             ->get();
 
         return Inertia::render('certifications/create', compact('enrollments'));
-=======
-    // Display all certifications
-    public function index()
-    {
-        $certifications = Certification::with([
-            'enrollment.trainee',
-            'enrollment.tradeCourse'
-        ])->paginate(10);
-
-        return view(
-            'certifications.index',
-            compact('certifications')
-        );
-    }
-
-    // Show create form
-    public function create()
-    {
-        $enrollments = Enrollment::with([
-            'trainee',
-            'tradeCourse'
-        ])->get();
-
-        return view(
-            'certifications.create',
-            compact('enrollments')
-        );
->>>>>>> d5fdcb7cfff20b9ec5855b8bcd9bcf7872ba4358
     }
 
     // Store certification
@@ -103,7 +62,6 @@ class CertificationController extends Controller
             ->with('success', 'Certification processed successfully!');
     }
 
-<<<<<<< HEAD
     // Show edit form
     public function edit($id)
     {
@@ -122,22 +80,15 @@ class CertificationController extends Controller
         return Inertia::render('certifications/edit', compact('certification', 'enrollments'));
     }
 
-=======
->>>>>>> d5fdcb7cfff20b9ec5855b8bcd9bcf7872ba4358
     // Update certification
     public function update(
         UpdateCertificationRequest $request,
         $id
     ) {
-<<<<<<< HEAD
         $certification = Certification::findOrFail($id);
 
         $this->service->updateCertification(
             $certification,
-=======
-        $this->service->updateCertification(
-            $id,
->>>>>>> d5fdcb7cfff20b9ec5855b8bcd9bcf7872ba4358
             $request->validated()
         );
 

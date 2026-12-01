@@ -1,15 +1,9 @@
 <?php
-<<<<<<< HEAD
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-=======
-
-namespace App\Models;
-
-use Illuminate\Database\Eloquent\Model;
->>>>>>> d5fdcb7cfff20b9ec5855b8bcd9bcf7872ba4358
 
 class Certification extends Model
 {
@@ -20,7 +14,6 @@ class Certification extends Model
         'cert_status',
     ];
 
-<<<<<<< HEAD
     protected function casts(): array
     {
         return [
@@ -42,13 +35,6 @@ class Certification extends Model
     }
 
     public function enrollment(): BelongsTo
-=======
-    protected $casts = [
-        'issue_date' => 'date',
-    ];
-
-    public function enrollment()
->>>>>>> d5fdcb7cfff20b9ec5855b8bcd9bcf7872ba4358
     {
         return $this->belongsTo(Enrollment::class);
     }
