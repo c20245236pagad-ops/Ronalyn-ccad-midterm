@@ -218,11 +218,7 @@ export default function Welcome() {
                                     />
                                 </g>
                                 <g
-<<<<<<< HEAD
-                                    style={{mixBlendMode: 'plus-darker' }}
-=======
                                     style={{ mixBlendMode: 'plus-darker' }}
->>>>>>> d5fdcb7cfff20b9ec5855b8bcd9bcf7872ba4358
                                     className="translate-y-0 opacity-100 transition-all delay-300 duration-750 starting:translate-y-4 starting:opacity-0"
                                 >
                                     <path
