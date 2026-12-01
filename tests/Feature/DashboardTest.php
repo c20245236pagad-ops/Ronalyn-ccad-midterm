@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+<<<<<<< HEAD
 use Inertia\Testing\AssertableInertia as Assert;
+=======
+>>>>>>> d5fdcb7cfff20b9ec5855b8bcd9bcf7872ba4358
 use Tests\TestCase;
 
 class DashboardTest extends TestCase
@@ -20,6 +23,7 @@ class DashboardTest extends TestCase
     {
         $this->actingAs($user = User::factory()->create());
 
+<<<<<<< HEAD
         $this->get('/dashboard')->assertInertia(fn (Assert $page) => $page
             ->component('dashboard')
             ->has('stats.courses')
@@ -27,5 +31,8 @@ class DashboardTest extends TestCase
             ->has('stats.certifications')
             ->has('stats.retakes')
             ->has('recentCertifications'));
+=======
+        $this->get('/dashboard')->assertOk();
+>>>>>>> d5fdcb7cfff20b9ec5855b8bcd9bcf7872ba4358
     }
 }

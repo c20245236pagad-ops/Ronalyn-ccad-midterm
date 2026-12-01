@@ -22,7 +22,10 @@
         "laravel/sail": "^1.41",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
+<<<<<<< HEAD
         "pestphp/pest": "3.8.6",
+=======
+>>>>>>> d5fdcb7cfff20b9ec5855b8bcd9bcf7872ba4358
         "phpunit/phpunit": "^11.5.3"
     },
     "autoload": {
