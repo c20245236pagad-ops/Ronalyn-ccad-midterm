@@ -68,11 +68,6 @@ class TradeCourseController extends Controller
             ->with('success', 'Trade course created successfully.');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | UPDATE
-    |--------------------------------------------------------------------------
-    */
 
     public function update(
         UpdateTradeCourseRequest $request,

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\TradeCourseController;
 use App\Http\Controllers\CertificationController;
 use App\Models\Certification;
@@ -11,7 +12,7 @@ use Inertia\Inertia;
 
 Route::get('/', function () {
     return Auth::check()
-        ? redirect()->route('trade-courses.index')
+        ? redirect()->route('dashboard')
         : redirect()->route('login');
 })->name('home');
 
@@ -33,6 +34,9 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('trade-courses', TradeCourseController::class)
         ->only(['index', 'create', 'store', 'edit', 'update']);
+
+    Route::resource('enrollments', EnrollmentController::class)
+        ->only(['index', 'create', 'store']);
 
     Route::resource('certifications', CertificationController::class)
         ->only(['index', 'create', 'store', 'edit', 'update']);

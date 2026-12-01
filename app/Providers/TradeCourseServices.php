@@ -1,23 +1,17 @@
 <?php
 
-namespace App\Services;
+namespace App\Providers;
 
 use App\Models\TradeCourse;
 use Illuminate\Support\Facades\DB;
 
-class TradeCourseService
+class TradeCourseServices
 {
-    /**
-     * Sanitize strings.
-     */
+   
     private function cleanString(string $value): string
     {
         return trim(strip_tags($value));
     }
-
-    /**
-     * Create a new trade course.
-     */
     public function createCourse(array $data): TradeCourse
     {
         return DB::transaction(function () use ($data) {
@@ -29,10 +23,6 @@ class TradeCourseService
             return TradeCourse::create($data);
         });
     }
-
-    /**
-     * Update an existing trade course.
-     */
     public function updateCourse(
         TradeCourse $course,
         array $data

@@ -3,30 +3,30 @@
 namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Settings\UpdatePasswordRequest;
+use App\Services\PasswordService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PasswordController extends Controller
 {
+    protected PasswordService $service;
+
+    public function __construct(PasswordService $service)
+    {
+        $this->service = $service;
+    }
+
     public function edit(): Response
     {
         return Inertia::render('settings/password');
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(UpdatePasswordRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'current_password' => ['required', 'current_password'],
-            'password' => ['required', Password::defaults(), 'confirmed'],
-        ]);
-
-        $request->user()->update([
-            'password' => Hash::make($validated['password']),
-        ]);
+        $validated = $request->validated();
+        $this->service->updatePassword($request->user(), $validated['password']);
 
         return back()->with('status', 'password-updated');
     }

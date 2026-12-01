@@ -59,6 +59,7 @@ export default function Dashboard({ stats, recentCertifications }: DashboardProp
 
                 <div className="flex flex-wrap gap-3">
                     <Link href="/trade-courses" className="rounded-md bg-primary px-4 py-2 text-primary-foreground">Manage trade courses</Link>
+                    <Link href="/enrollments" className="rounded-md border px-4 py-2">Manage enrollments</Link>
                     <Link href="/certifications" className="rounded-md border px-4 py-2">View certifications</Link>
                 </div>
 

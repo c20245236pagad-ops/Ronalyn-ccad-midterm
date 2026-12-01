@@ -22,12 +22,15 @@ class CertificationController extends Controller
     // Display certifications
     public function index(): Response
     {
-        $certifications = Certification::with([
-            'enrollment.trainee',
-            'enrollment.tradeCourse.instructor'
-        ])
-        ->latest()
-        ->paginate(10);
+        $certifications = Certification::query()
+            ->select(['id', 'enrollment_id', 'cert_number', 'issue_date', 'cert_status'])
+            ->with([
+                'enrollment:id,trainee_id,trade_course_id',
+                'enrollment.trainee:id,trainee_name',
+                'enrollment.tradeCourse:id,course_name',
+            ])
+            ->latest()
+            ->paginate(10);
 
         return Inertia::render('certifications/index', compact('certifications'));
     }
@@ -35,7 +38,12 @@ class CertificationController extends Controller
     // Show certification form
     public function create(): Response
     {
-        $enrollments = Enrollment::with(['trainee', 'tradeCourse'])
+        $enrollments = Enrollment::query()
+            ->select(['id', 'trainee_id', 'trade_course_id', 'assessment_score'])
+            ->with([
+                'trainee:id,trainee_name',
+                'tradeCourse:id,course_name,passing_grade',
+            ])
             ->whereDoesntHave('certification')
             ->get();
 
@@ -57,12 +65,17 @@ class CertificationController extends Controller
     // Show edit form
     public function edit($id)
     {
-        $certification = Certification::with([
-            'enrollment.trainee',
-            'enrollment.tradeCourse'
-        ])->findOrFail($id);
+        $certification = Certification::query()
+            ->select(['id', 'enrollment_id'])
+            ->findOrFail($id);
 
-        $enrollments = Enrollment::with(['trainee', 'tradeCourse'])->get();
+        $enrollments = Enrollment::query()
+            ->select(['id', 'trainee_id', 'trade_course_id', 'assessment_score'])
+            ->with([
+                'trainee:id,trainee_name',
+                'tradeCourse:id,course_name',
+            ])
+            ->get();
 
         return Inertia::render('certifications/edit', compact('certification', 'enrollments'));
     }

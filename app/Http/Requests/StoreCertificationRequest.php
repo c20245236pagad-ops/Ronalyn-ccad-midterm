@@ -14,12 +14,10 @@ class StoreCertificationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'enrollment_id' => [
-                'required',
-                'integer',
-                'exists:enrollments,id',
-                'unique:certifications,enrollment_id',
-            ],
+            'enrollment_id' => 'required|exists:enrollments,id',
+            'cert_number' => 'required|string|max:255|unique:certifications,cert_number',
+            'issue_date' => 'required|date',
+            'cert_status' => 'required|string|max:50',
         ];
     }
 
@@ -27,8 +25,9 @@ class StoreCertificationRequest extends FormRequest
     {
         return [
             'enrollment_id.required' => 'Please select an enrollment.',
-            'enrollment_id.exists' => 'The selected enrollment does not exist.',
-            'enrollment_id.unique' => 'This enrollment already has a certification record.',
+            'cert_number.required' => 'Certificate number is required.',
+            'cert_number.unique' => 'Certificate number already exists.',
+            'issue_date.required' => 'Issue date is required.',
         ];
     }
 }
