@@ -2,62 +2,32 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Instructor;
 use App\Http\Requests\StoreInstructorRequest;
-use App\Http\Requests\UpdateInstructorRequest;
-use App\Services\TradeSchoolService;
+use App\Services\InstructorService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class InstructorController extends Controller
 {
-    protected $service;
-
-    public function __construct(TradeSchoolService $service)
+    public function __construct(
+        private readonly InstructorService $service,
+    )
     {
-        $this->service = $service;
     }
 
-    // Display all instructors
-    public function index()
-    {
-        $instructors = Instructor::with('tradeCourses')
-            ->paginate(10);
-
-        return view(
-            'instructors.index',
-            compact('instructors')
-        );
-    }
-
-    // Show create form
-    public function create()
+    public function create(): View
     {
         return view('instructors.create');
     }
 
-    // Store instructor
-    public function store(StoreInstructorRequest $request)
+    public function store(StoreInstructorRequest $request): RedirectResponse
     {
         $this->service->createInstructor(
             $request->validated()
         );
 
         return redirect()
-            ->route('instructors.index')
+            ->route('instructors.create')
             ->with('success', 'Instructor created successfully!');
-    }
-
-    // Update instructor
-    public function update(
-        UpdateInstructorRequest $request,
-        $id
-    ) {
-        $this->service->updateInstructor(
-            $id,
-            $request->validated()
-        );
-
-        return redirect()
-            ->route('instructors.index')
-            ->with('success', 'Instructor updated successfully!');
     }
 }

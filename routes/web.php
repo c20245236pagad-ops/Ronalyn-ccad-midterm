@@ -2,10 +2,13 @@
 
 use App\Http\Controllers\CertificationController;
 use App\Http\Controllers\EnrollmentController;
+use App\Http\Controllers\InstructorController;
 use App\Http\Controllers\TradeCourseController;
 use App\Models\Certification;
 use App\Models\Enrollment;
+use App\Models\Instructor;
 use App\Models\TradeCourse;
+use App\Models\Trainee;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -21,6 +24,8 @@ Route::middleware('auth')->group(function () {
         return Inertia::render('dashboard', [
             'stats' => [
                 'courses' => TradeCourse::count(),
+                'instructors' => Instructor::count(),
+                'trainees' => Trainee::count(),
                 'enrollments' => Enrollment::count(),
                 'certifications' => Certification::where('cert_status', 'Certified')->count(),
                 'retakes' => Certification::where('cert_status', 'Needs Retake')->count(),
@@ -35,8 +40,11 @@ Route::middleware('auth')->group(function () {
     Route::resource('trade-courses', TradeCourseController::class)
         ->only(['index', 'create', 'store', 'edit', 'update']);
 
+    Route::resource('instructors', InstructorController::class)
+        ->only(['create', 'store']);
+
     Route::resource('enrollments', EnrollmentController::class)
-        ->only(['index', 'create', 'store']);
+        ->only(['index', 'create', 'store', 'edit', 'update']);
 
     Route::resource('certifications', CertificationController::class)
         ->only(['index', 'create', 'store', 'edit', 'update']);

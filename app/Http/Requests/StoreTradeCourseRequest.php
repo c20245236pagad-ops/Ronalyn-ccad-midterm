@@ -14,10 +14,11 @@ class StoreTradeCourseRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'instructor_id' => [
+            'instructor_name' => [
                 'required',
-                'integer',
-                'exists:instructors,id',
+                'string',
+                'min:3',
+                'max:150',
             ],
 
             'course_name' => [
@@ -46,8 +47,8 @@ class StoreTradeCourseRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'instructor_id.required' => 'Please select an instructor.',
-            'instructor_id.exists' => 'The selected instructor does not exist.',
+            'instructor_name.required' => 'Instructor name is required.',
+            'instructor_name.min' => 'Instructor name must contain at least 3 characters.',
             'course_name.required' => 'Course name is required.',
             'course_name.min' => 'Course name must contain at least 3 characters.',
             'training_hours.required' => 'Training hours are required.',

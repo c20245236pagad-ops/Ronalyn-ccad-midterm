@@ -28,8 +28,64 @@ class EnrollmentTest extends TestCase
         $this->get('/enrollments/create')
             ->assertInertia(fn (Assert $page) => $page
                 ->component('enrollments/create')
-                ->has('trainees')
                 ->has('courses'));
+    }
+
+    public function test_authenticated_users_can_create_an_enrollment_without_an_assessment_score(): void
+    {
+        $this->actingAs(User::factory()->create());
+        [, $course] = $this->makeTraineeAndCourse();
+
+        $this->post('/enrollments', [
+            'trainee_name' => 'New Enrollment Trainee',
+            'trainee_email' => 'new-enrollment-trainee@example.test',
+            'trade_course_id' => $course->id,
+        ])->assertRedirect('/enrollments');
+
+        $this->assertDatabaseHas('trainees', [
+            'trainee_name' => 'New Enrollment Trainee',
+            'trainee_email' => 'new-enrollment-trainee@example.test',
+        ]);
+
+        $trainee = Trainee::where('trainee_email', 'new-enrollment-trainee@example.test')->firstOrFail();
+        $this->assertDatabaseHas('enrollments', [
+            'trainee_id' => $trainee->id,
+            'trade_course_id' => $course->id,
+            'assessment_score' => null,
+        ]);
+
+        $this->get('/enrollments')->assertInertia(fn (Assert $page) => $page
+            ->where('enrollments.data.0.assessment_score', null)
+            ->where('enrollments.data.0.trade_course.passing_grade', '75.00'));
+    }
+
+    public function test_assessment_score_can_be_recorded_after_enrollment(): void
+    {
+        $this->actingAs(User::factory()->create());
+        [$trainee, $course] = $this->makeTraineeAndCourse();
+
+        $this->post('/enrollments', [
+            'trainee_id' => $trainee->id,
+            'trade_course_id' => $course->id,
+        ])->assertRedirect('/enrollments');
+
+        $enrollment = Enrollment::firstOrFail();
+        $this->get("/enrollments/{$enrollment->id}/edit")
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('enrollments/edit')
+                ->where('enrollment.assessment_score', null));
+
+        $this->put("/enrollments/{$enrollment->id}", [
+            'assessment_score' => 82.5,
+        ])->assertRedirect('/enrollments');
+
+        $this->assertDatabaseHas('enrollments', [
+            'id' => $enrollment->id,
+            'assessment_score' => 82.5,
+        ]);
+
+        $this->get('/enrollments')->assertInertia(fn (Assert $page) => $page
+            ->where('enrollments.data.0.assessment_score', '82.50'));
     }
 
     public function test_authenticated_users_can_create_an_enrollment_with_an_assessment_score(): void

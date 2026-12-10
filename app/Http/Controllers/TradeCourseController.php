@@ -22,22 +22,14 @@ class TradeCourseController extends Controller
 
     public function index(): Response
     {
-        $courses = TradeCourse::with([
-            'instructor',
-            'enrollments.trainee',
-        ])
-            ->latest()
-            ->paginate(10);
+        $courses = $this->service->getAllCourses();
 
         return Inertia::render('trade-courses/index', compact('courses'));
     }
 
     public function create(): Response
     {
-        $instructors = Instructor::orderBy('instructor_name')
-            ->get();
-
-        return Inertia::render('trade-courses/create', compact('instructors'));
+        return Inertia::render('trade-courses/create');
     }
 
     public function edit(TradeCourse $tradeCourse): Response

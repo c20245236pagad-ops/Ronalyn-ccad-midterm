@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\Instructor;
 use App\Models\TradeCourse;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class TradeCourseService
@@ -12,6 +14,16 @@ class TradeCourseService
         return DB::transaction(function () use ($data) {
 
             $data['course_name'] = trim(strip_tags($data['course_name']));
+
+            if (! empty($data['instructor_name'])) {
+                $instructorName = trim(strip_tags($data['instructor_name']));
+                $instructor = Instructor::firstOrCreate([
+                    'instructor_name' => $instructorName,
+                ]);
+                $data['instructor_id'] = $instructor->id;
+            }
+
+            unset($data['instructor_name']);
 
             return TradeCourse::create($data);
         });
@@ -30,5 +42,15 @@ class TradeCourseService
 
             return $course->refresh();
         });
+    }
+
+    public function getAllCourses(): LengthAwarePaginator
+    {
+        return TradeCourse::with([
+            'instructor',
+            'enrollments.trainee',
+        ])
+            ->latest()
+            ->paginate(10);
     }
 }

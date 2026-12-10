@@ -1,7 +1,7 @@
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
-import { Award, BookOpen, GraduationCap } from 'lucide-react';
+import { Award, BookOpen, GraduationCap, RotateCcw, UserRoundCheck, Users } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -13,6 +13,8 @@ const breadcrumbs: BreadcrumbItem[] = [
 interface DashboardProps {
     stats: {
         courses: number;
+        instructors: number;
+        trainees: number;
         enrollments: number;
         certifications: number;
         retakes: number;
@@ -22,6 +24,7 @@ interface DashboardProps {
         cert_number: string | null;
         cert_status: string;
         enrollment?: {
+            assessment_score: string | null;
             trainee?: { trainee_name: string } | null;
             trade_course?: { course_name: string } | null;
         } | null;
@@ -30,10 +33,12 @@ interface DashboardProps {
 
 export default function Dashboard({ stats, recentCertifications }: DashboardProps) {
     const cards = [
-        { label: 'Trade courses', value: stats.courses, icon: BookOpen },
-        { label: 'Enrollments', value: stats.enrollments, icon: GraduationCap },
-        { label: 'Certifications issued', value: stats.certifications, icon: Award },
-        { label: 'Needs retake', value: stats.retakes, icon: GraduationCap },
+        { label: 'Trade courses', value: stats.courses, icon: BookOpen, href: '/trade-courses' },
+        { label: 'Instructors', value: stats.instructors, icon: UserRoundCheck, href: '/trade-courses' },
+        { label: 'Trainees', value: stats.trainees, icon: Users, href: '/enrollments' },
+        { label: 'Enrollments', value: stats.enrollments, icon: GraduationCap, href: '/enrollments' },
+        { label: 'Certifications issued', value: stats.certifications, icon: Award, href: '/certifications' },
+        { label: 'Needs retake', value: stats.retakes, icon: RotateCcw, href: '/certifications' },
     ];
 
     return (
@@ -45,15 +50,15 @@ export default function Dashboard({ stats, recentCertifications }: DashboardProp
                     <p className="text-muted-foreground mt-1">Overview of courses, enrollments, and certification outcomes.</p>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    {cards.map(({ label, value, icon: Icon }) => (
-                        <div key={label} className="rounded-xl border bg-card p-5">
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {cards.map(({ label, value, icon: Icon, href }) => (
+                        <Link key={label} href={href} className="group rounded-xl border bg-card p-5 transition-colors hover:border-primary/50">
                             <div className="flex items-center justify-between">
                                 <p className="text-muted-foreground text-sm">{label}</p>
-                                <Icon className="text-muted-foreground size-5" />
+                                <Icon className="text-muted-foreground size-5 transition-colors group-hover:text-primary" />
                             </div>
                             <p className="mt-3 text-3xl font-semibold">{value}</p>
-                        </div>
+                        </Link>
                     ))}
                 </div>
 
@@ -74,6 +79,7 @@ export default function Dashboard({ stats, recentCertifications }: DashboardProp
                                     <tr>
                                         <th className="py-2 pr-4">Trainee</th>
                                         <th className="py-2 pr-4">Course</th>
+                                        <th className="py-2 pr-4">Assessment score</th>
                                         <th className="py-2 pr-4">Certificate</th>
                                         <th className="py-2">Outcome</th>
                                     </tr>
@@ -83,8 +89,13 @@ export default function Dashboard({ stats, recentCertifications }: DashboardProp
                                         <tr key={certification.id} className="border-b last:border-0">
                                             <td className="py-3 pr-4">{certification.enrollment?.trainee?.trainee_name ?? 'N/A'}</td>
                                             <td className="py-3 pr-4">{certification.enrollment?.trade_course?.course_name ?? 'N/A'}</td>
+                                            <td className="py-3 pr-4">{certification.enrollment?.assessment_score ?? 'Not recorded'}</td>
                                             <td className="py-3 pr-4">{certification.cert_number ?? 'Not issued'}</td>
-                                            <td className="py-3">{certification.cert_status}</td>
+                                            <td className="py-3">
+                                                <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${certification.cert_status === 'Certified' ? 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200'}`}>
+                                                    {certification.cert_status}
+                                                </span>
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>

@@ -5,6 +5,7 @@ import { Head, Link } from '@inertiajs/react';
 interface Enrollment {
     id: number;
     assessment_score: string | null;
+    id: number;
     trainee?: { trainee_name: string } | null;
     trade_course?: { course_name: string; passing_grade: string } | null;
     certification?: { cert_status: string } | null;
@@ -53,11 +54,30 @@ export default function EnrollmentsIndex({ enrollments }: Props) {
                                 <tr key={enrollment.id} className="border-b last:border-0">
                                     <td className="p-3">{enrollment.trainee?.trainee_name ?? 'N/A'}</td>
                                     <td className="p-3">{enrollment.trade_course?.course_name ?? 'N/A'}</td>
-                                    <td className="p-3">{enrollment.assessment_score ?? 'Not recorded'}</td>
-                                    <td className="p-3">{enrollment.certification?.cert_status ?? 'Not processed'}</td>
+                                    <td className="p-3">
+                                        {enrollment.assessment_score === null ? (
+                                            <span className="text-muted-foreground">Pending assessment</span>
+                                        ) : (
+                                            <>
+                                                <div>{enrollment.assessment_score}%</div>
+                                                {enrollment.trade_course && (
+                                                    <span className={`text-xs font-medium ${Number(enrollment.assessment_score) >= Number(enrollment.trade_course.passing_grade) ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                                                        {Number(enrollment.assessment_score) >= Number(enrollment.trade_course.passing_grade) ? 'Pass' : 'Needs retake'}
+                                                    </span>
+                                                )}
+                                            </>
+                                        )}
+                                    </td>
+                                    <td className="p-3">
+                                        {enrollment.certification?.cert_status ?? (enrollment.assessment_score === null ? 'Assessment pending' : 'Not processed')}
+                                    </td>
                                     <td className="p-3">
                                         {enrollment.certification ? (
                                             <span className="text-muted-foreground">Processed</span>
+                                        ) : enrollment.assessment_score === null ? (
+                                            <Link href={`/enrollments/${enrollment.id}/edit`} className="text-primary underline-offset-4 hover:underline">
+                                                Record score
+                                            </Link>
                                         ) : (
                                             <Link href="/certifications/create" className="text-primary underline-offset-4 hover:underline">
                                                 Process certification

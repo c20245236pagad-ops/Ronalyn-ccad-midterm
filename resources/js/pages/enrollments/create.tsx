@@ -4,12 +4,6 @@ import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { type FormEvent } from 'react';
 
-interface Trainee {
-    id: number;
-    trainee_name: string;
-    trainee_email: string;
-}
-
 interface Course {
     id: number;
     course_name: string;
@@ -17,7 +11,6 @@ interface Course {
 }
 
 interface Props {
-    trainees: Trainee[];
     courses: Course[];
 }
 
@@ -27,11 +20,11 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Add enrollment', href: '/enrollments/create' },
 ];
 
-export default function CreateEnrollment({ trainees, courses }: Props) {
+export default function CreateEnrollment({ courses }: Props) {
     const form = useForm({
-        trainee_id: '',
+        trainee_name: '',
+        trainee_email: '',
         trade_course_id: '',
-        assessment_score: '',
     });
 
     function submit(event: FormEvent) {
@@ -46,27 +39,36 @@ export default function CreateEnrollment({ trainees, courses }: Props) {
                 <div>
                     <h1 className="text-2xl font-semibold">Add Enrollment</h1>
                     <p className="text-muted-foreground mt-1">
-                        Enroll a trainee in a trade course and record their assessment score.
+                        Enroll a trainee in a trade course. Record the assessment score after training is complete.
                     </p>
                 </div>
 
                 <form onSubmit={submit} className="space-y-5 rounded-xl border bg-card p-6">
                     <label className="block space-y-2 text-sm font-medium">
-                        Trainee
-                        <select
+                        Trainee name
+                        <input
                             className="w-full rounded-md border bg-background px-3 py-2"
-                            value={form.data.trainee_id}
-                            onChange={(event) => form.setData('trainee_id', event.target.value)}
+                            value={form.data.trainee_name}
+                            onChange={(event) => form.setData('trainee_name', event.target.value)}
+                            maxLength={150}
+                            placeholder="Enter trainee name"
                             required
-                        >
-                            <option value="">Select a trainee</option>
-                            {trainees.map((trainee) => (
-                                <option key={trainee.id} value={trainee.id}>
-                                    {trainee.trainee_name} ({trainee.trainee_email})
-                                </option>
-                            ))}
-                        </select>
-                        <InputError message={form.errors.trainee_id} />
+                        />
+                        <InputError message={form.errors.trainee_name} />
+                    </label>
+
+                    <label className="block space-y-2 text-sm font-medium">
+                        Trainee email
+                        <input
+                            type="email"
+                            className="w-full rounded-md border bg-background px-3 py-2"
+                            value={form.data.trainee_email}
+                            onChange={(event) => form.setData('trainee_email', event.target.value)}
+                            maxLength={150}
+                            placeholder="Enter trainee email"
+                            required
+                        />
+                        <InputError message={form.errors.trainee_email} />
                     </label>
 
                     <label className="block space-y-2 text-sm font-medium">
@@ -78,6 +80,7 @@ export default function CreateEnrollment({ trainees, courses }: Props) {
                             required
                         >
                             <option value="">Select a trade course</option>
+                            {courses.length === 0 && <option value="" disabled>No trade courses available</option>}
                             {courses.map((course) => (
                                 <option key={course.id} value={course.id}>
                                     {course.course_name} (passing grade: {course.passing_grade}%)
@@ -85,32 +88,16 @@ export default function CreateEnrollment({ trainees, courses }: Props) {
                             ))}
                         </select>
                         <InputError message={form.errors.trade_course_id} />
+                        {courses.length === 0 && (
+                            <p className="text-muted-foreground text-sm">
+                                No trade courses yet. <Link href="/trade-courses/create" className="text-primary underline-offset-4 hover:underline">Add a trade course</Link> to enable this list.
+                            </p>
+                        )}
                     </label>
-
-                    <label className="block space-y-2 text-sm font-medium">
-                        Assessment score
-                        <input
-                            type="number"
-                            min="0"
-                            max="100"
-                            step="0.01"
-                            className="w-full rounded-md border bg-background px-3 py-2"
-                            value={form.data.assessment_score}
-                            onChange={(event) => form.setData('assessment_score', event.target.value)}
-                            required
-                        />
-                        <InputError message={form.errors.assessment_score} />
-                    </label>
-
-                    {(trainees.length === 0 || courses.length === 0) && (
-                        <p className="text-muted-foreground text-sm">
-                            Add at least one trainee and one trade course before creating an enrollment.
-                        </p>
-                    )}
 
                     <div className="flex gap-3">
                         <button
-                            disabled={form.processing || trainees.length === 0 || courses.length === 0}
+                            disabled={form.processing || courses.length === 0}
                             className="rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
                         >
                             Save enrollment

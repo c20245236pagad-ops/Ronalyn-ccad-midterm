@@ -1,7 +1,11 @@
 <?php
+
 namespace App\Http\Requests;
 
+use App\Models\Enrollment;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateCertificationRequest extends FormRequest
 {
@@ -14,29 +18,27 @@ class UpdateCertificationRequest extends FormRequest
     {
         return [
             'enrollment_id' => [
-                'sometimes',
+                'required',
                 'integer',
                 'exists:enrollments,id',
-                'unique:certifications,enrollment_id,'.($this->route('certification') ?? $this->id ?? 'NULL'),
-            ],
-
-            'cert_number' => [
-                'sometimes',
-                'string',
-                'max:50',
-            ],
-
-            'issue_date' => [
-                'sometimes',
-                'date',
-            ],
-
-            'cert_status' => [
-                'sometimes',
-                'string',
-                'in:Certified,Needs Retake',
+                Rule::unique('certifications', 'enrollment_id')
+                    ->ignore($this->route('certification')),
             ],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $enrollmentId = $this->input('enrollment_id');
+
+            if (is_numeric($enrollmentId) && Enrollment::query()
+                ->whereKey($enrollmentId)
+                ->whereNull('assessment_score')
+                ->exists()) {
+                $validator->errors()->add('enrollment_id', 'Record an assessment score before processing certification.');
+            }
+        });
     }
 
     public function messages(): array
@@ -44,8 +46,6 @@ class UpdateCertificationRequest extends FormRequest
         return [
             'enrollment_id.exists' => 'The selected enrollment does not exist.',
             'enrollment_id.unique' => 'This enrollment already has a certification record.',
-            'issue_date.date' => 'Issue date must be a valid date.',
-            'cert_status.in' => 'Certification status is invalid.',
         ];
     }
 }

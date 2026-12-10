@@ -45,6 +45,7 @@ class CertificationController extends Controller
                 'tradeCourse:id,course_name,passing_grade',
             ])
             ->whereDoesntHave('certification')
+            ->whereNotNull('assessment_score')
             ->get();
 
         return Inertia::render('certifications/create', compact('enrollments'));
@@ -80,7 +81,6 @@ class CertificationController extends Controller
         return Inertia::render('certifications/edit', compact('certification', 'enrollments'));
     }
 
-    // Update certification
     public function update(
         UpdateCertificationRequest $request,
         $id

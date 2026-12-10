@@ -42,7 +42,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
             <form className="flex flex-col gap-6" onSubmit={submit}>
                 <div className="grid gap-6">
                     <div className="grid gap-2">
-                        <Label htmlFor="email">Email address</Label>
+                        <Label htmlFor="email" className="text-[#dce5f5]">Email address</Label>
                         <Input
                             id="email"
                             type="email"
@@ -53,15 +53,16 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                             value={data.email}
                             onChange={(e) => setData('email', e.target.value)}
                             placeholder="email@example.com"
+                            className="h-12 border-white/15 bg-[#edf1f7] text-[#111827] placeholder:text-[#8b93a3] focus-visible:ring-[#82aaff]"
                         />
                         <InputError message={errors.email} />
                     </div>
 
                     <div className="grid gap-2">
                         <div className="flex items-center">
-                            <Label htmlFor="password">Password</Label>
+                            <Label htmlFor="password" className="text-[#dce5f5]">Password</Label>
                             {canResetPassword && (
-                                <TextLink href={route('password.request')} className="ml-auto text-sm" tabIndex={5}>
+                                <TextLink href={route('password.request')} className="ml-auto text-sm text-[#82aaff]" tabIndex={5}>
                                     Forgot password?
                                 </TextLink>
                             )}
@@ -75,24 +76,32 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                             value={data.password}
                             onChange={(e) => setData('password', e.target.value)}
                             placeholder="Password"
+                            className="h-12 border-white/15 bg-[#edf1f7] text-[#111827] placeholder:text-[#8b93a3] focus-visible:ring-[#82aaff]"
                         />
                         <InputError message={errors.password} />
                     </div>
 
                     <div className="flex items-center space-x-3">
-                        <Checkbox id="remember" name="remember" tabIndex={3} />
-                        <Label htmlFor="remember">Remember me</Label>
+                        <Checkbox
+                            id="remember"
+                            name="remember"
+                            tabIndex={3}
+                            checked={data.remember}
+                            onCheckedChange={(checked) => setData('remember', checked === true)}
+                            className="border-white/20 bg-[#10182a] data-[state=checked]:border-[#82aaff] data-[state=checked]:bg-[#82aaff] data-[state=checked]:text-[#0a1222]"
+                        />
+                        <Label htmlFor="remember" className="text-[#dce5f5]">Remember me</Label>
                     </div>
 
-                    <Button type="submit" className="mt-4 w-full" tabIndex={4} disabled={processing}>
+                    <Button type="submit" className="mt-4 h-12 w-full bg-[#f7f9fc] text-[#111827] hover:bg-white" tabIndex={4} disabled={processing}>
                         {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
                         Log in
                     </Button>
                 </div>
 
-                <div className="text-muted-foreground text-center text-sm">
+                <div className="text-center text-sm text-[#aeb9cb]">
                     Don't have an account?{' '}
-                    <TextLink href={route('register')} tabIndex={5}>
+                    <TextLink href={route('register')} className="text-[#82aaff]" tabIndex={5}>
                         Sign up
                     </TextLink>
                 </div>

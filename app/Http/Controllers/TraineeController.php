@@ -2,16 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Trainee;
 use App\Http\Requests\StoreTraineeRequest;
 use App\Http\Requests\UpdateTraineeRequest;
-use App\Services\TradeSchoolService;
+use App\Services\TraineeService;
 
 class TraineeController extends Controller
 {
-    protected $service;
+    protected TraineeService $service;
 
-    public function __construct(TradeSchoolService $service)
+    public function __construct(TraineeService $service)
     {
         $this->service = $service;
     }
@@ -19,10 +18,7 @@ class TraineeController extends Controller
     // Display all trainees
     public function index()
     {
-        $trainees = Trainee::with([
-            'enrollments.tradeCourse',
-            'enrollments.certification'
-        ])->paginate(10);
+        $trainees = $this->service->getAllTrainees();
 
         return view(
             'trainees.index',

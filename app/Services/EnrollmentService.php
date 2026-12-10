@@ -1,9 +1,10 @@
-
 <?php
 
 namespace App\Services;
 
 use App\Models\Enrollment;
+use App\Models\Trainee;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class EnrollmentService
@@ -22,11 +23,23 @@ class EnrollmentService
     public function createEnrollment(array $data): Enrollment
     {
         return DB::transaction(function () use ($data) {
-            return Enrollment::create($this->cleanData($data));
+            $data = $this->cleanData($data);
+
+            if (empty($data['trainee_id'])) {
+                $trainee = Trainee::firstOrCreate(
+                    ['trainee_email' => strtolower($data['trainee_email'])],
+                    ['trainee_name' => $data['trainee_name']],
+                );
+                $data['trainee_id'] = $trainee->id;
+            }
+
+            unset($data['trainee_name'], $data['trainee_email']);
+
+            return Enrollment::create($data);
         });
     }
 
-    public function updateEnrollment($id, array $data): Enrollment
+    public function updateEnrollment(int $id, array $data): Enrollment
     {
         return DB::transaction(function () use ($id, $data) {
             $enrollment = Enrollment::findOrFail($id);
@@ -36,20 +49,24 @@ class EnrollmentService
         });
     }
 
-    public function getAllEnrollments()
+    public function getAllEnrollments(): LengthAwarePaginator
     {
-        return Enrollment::with(['trainee', 'tradeCourse'])
+        return Enrollment::with([
+            'trainee',
+            'tradeCourse',
+            'certification',
+        ])
             ->latest()
             ->paginate(10);
     }
 
-    public function getEnrollment($id): Enrollment
+    public function getEnrollment(int $id): Enrollment
     {
         return Enrollment::with(['trainee', 'tradeCourse'])
             ->findOrFail($id);
     }
 
-    public function deleteEnrollment($id): bool
+    public function deleteEnrollment(int $id): bool
     {
         return DB::transaction(function () use ($id) {
             return Enrollment::findOrFail($id)->delete();

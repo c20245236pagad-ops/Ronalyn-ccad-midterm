@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Enrollment;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class StoreCertificationRequest extends FormRequest
 {
@@ -14,20 +16,28 @@ class StoreCertificationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'enrollment_id' => 'required|exists:enrollments,id',
-            'cert_number' => 'required|string|max:255|unique:certifications,cert_number',
-            'issue_date' => 'required|date',
-            'cert_status' => 'required|string|max:50',
+            'enrollment_id' => ['required', 'integer', 'exists:enrollments,id'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $enrollmentId = $this->input('enrollment_id');
+
+            if (is_numeric($enrollmentId) && Enrollment::query()
+                ->whereKey($enrollmentId)
+                ->whereNull('assessment_score')
+                ->exists()) {
+                $validator->errors()->add('enrollment_id', 'Record an assessment score before processing certification.');
+            }
+        });
     }
 
     public function messages(): array
     {
         return [
             'enrollment_id.required' => 'Please select an enrollment.',
-            'cert_number.required' => 'Certificate number is required.',
-            'cert_number.unique' => 'Certificate number already exists.',
-            'issue_date.required' => 'Issue date is required.',
         ];
     }
 }

@@ -1,9 +1,9 @@
-
 <?php
 
 namespace App\Services;
 
 use App\Models\Trainee;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class TraineeService
@@ -26,7 +26,7 @@ class TraineeService
         });
     }
 
-    public function updateTrainee($id, array $data): Trainee
+    public function updateTrainee(int $id, array $data): Trainee
     {
         return DB::transaction(function () use ($id, $data) {
             $trainee = Trainee::findOrFail($id);
@@ -36,17 +36,23 @@ class TraineeService
         });
     }
 
-    public function getAllTrainees()
+    public function getAllTrainees(): LengthAwarePaginator
     {
-        return Trainee::with('enrollments')->latest()->paginate(10);
+        return Trainee::with([
+            'enrollments.tradeCourse',
+            'enrollments.certification',
+        ])->latest()->paginate(10);
     }
 
-    public function getTrainee($id): Trainee
+    public function getTrainee(int $id): Trainee
     {
-        return Trainee::with('enrollments')->findOrFail($id);
+        return Trainee::with([
+            'enrollments.tradeCourse',
+            'enrollments.certification',
+        ])->findOrFail($id);
     }
 
-    public function deleteTrainee($id): bool
+    public function deleteTrainee(int $id): bool
     {
         return DB::transaction(function () use ($id) {
             return Trainee::findOrFail($id)->delete();
